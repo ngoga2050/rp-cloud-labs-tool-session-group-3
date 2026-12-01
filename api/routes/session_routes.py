@@ -1,9 +1,11 @@
+
 import os
 import logging
 from contextlib import closing
 
 import psycopg2
 import redis
+from kafka.errors import KafkaError
 from flask import Blueprint, jsonify, request
 
 from services.account_service import get_student_account
@@ -14,6 +16,7 @@ from services.redis_service import (
     get_active_session_count,
     increment_active_session_count,
 )
+from services.kafka_service import publish_session_requested
 
 sessions_bp = Blueprint("sessions", __name__)
 
@@ -52,7 +55,6 @@ def create_new_session():
         }), 400
 
     try:
-        # Connect to Redis for the cached active-session counter.
         redis_client = get_redis_client()
 
         with closing(
@@ -63,10 +65,7 @@ def create_new_session():
                 with connection.cursor() as cursor:
 
                     # Check that the student exists and the account is validated.
-                    student = get_student_account(
-                        cursor,
-                        student_id
-                    )
+                    student = get_student_account(cursor, student_id)
 
                     if student is None:
                         return jsonify({
@@ -86,17 +85,14 @@ def create_new_session():
                             "message": "Student account is not validated"
                         }), 403
 
-                    # Read the active-session count from Redis.
-                    # Redis avoids COUNT(*) on PostgreSQL for every request,
-                    # which reduces database load and improves response time.
-                    active_sessions = get_active_session_count(
+                    # Read the cached active-session count from Redis.
+                    get_active_session_count(
                         cursor,
                         redis_client,
                         college_id
                     )
 
-                    # PostgreSQL remains the authoritative source for
-                    # license capacity and uses FOR UPDATE for concurrency safety.
+                    # PostgreSQL remains authoritative for license capacity.
                     license_available = reserve_college_license(
                         cursor,
                         college_id
@@ -108,24 +104,31 @@ def create_new_session():
                             "message": "No remaining license capacity"
                         }), 409
 
-                    # Create the session inside the same database transaction.
+                    # Create the session inside the database transaction.
                     session = create_session(
                         cursor,
                         actual_student_id,
                         tool_name
                     )
 
-        # The PostgreSQL transaction has committed successfully.
-        # Increment Redis only after the session was successfully created.
+        # The database transaction has committed successfully.
+        # Increment Redis after successful session creation.
         increment_active_session_count(
             redis_client,
             college_id
         )
 
+        # Publish the event after the session has been committed.
+        # Kafka receives the student ID, college ID, and timestamp.
+        publish_session_requested(
+            actual_student_id,
+            college_id
+        )
+
         (
             session_id,
-            student_id,
-            tool_name,
+            session_student_id,
+            session_tool_name,
             status,
             created_at
         ) = session
@@ -135,38 +138,36 @@ def create_new_session():
             "message": "Session created successfully",
             "session": {
                 "session_id": session_id,
-                "student_id": student_id,
-                "tool_name": tool_name,
+                "student_id": session_student_id,
+                "tool_name": session_tool_name,
                 "session_status": status,
                 "created_at": created_at.isoformat()
             }
         }), 201
 
     except psycopg2.Error:
-        logging.exception(
-            "Database error while creating session"
-        )
-
+        logging.exception("Database error while creating session")
         return jsonify({
             "status": "error",
             "message": "A database error occurred while creating the session"
         }), 500
 
     except redis.RedisError:
-        logging.exception(
-            "Redis error while processing session"
-        )
-
+        logging.exception("Redis error while processing session")
         return jsonify({
             "status": "error",
             "message": "Redis cache error occurred"
         }), 500
 
-    except KeyError:
-        logging.exception(
-            "Required environment variable is missing"
-        )
+    except KafkaError:
+        logging.exception("Kafka event publishing failed")
+        return jsonify({
+            "status": "error",
+            "message": "Session was created, but Kafka event publishing failed"
+        }), 503
 
+    except KeyError:
+        logging.exception("Required environment variable is missing")
         return jsonify({
             "status": "error",
             "message": "Database or Redis configuration is missing"

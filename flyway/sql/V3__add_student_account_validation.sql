@@ -1,0 +1,2 @@
+ALTER TABLE students
+ADD COLUMN account_validated BOOLEAN NOT NULL DEFAULT FALSE;

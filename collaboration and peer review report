@@ -1,0 +1,33 @@
+# Collaboration, Peer Review and Risk Prevention
+
+## 1. Pull Request and Peer Review
+
+Our team used GitHub for collaborative development and version control. Each member worked on a separate feature branch and submitted changes through Pull Requests before merging them into the main branch.
+
+The Redis caching feature was developed in the `feature/redis-session-cache` branch, while the Kafka event publishing feature was developed in the `feature/kafka-session-events` branch.
+
+Team members reviewed code changes, checked for errors, and provided feedback before changes were merged into the main branch. GitHub Actions was also used to check that the project passed its automated checks.
+
+## 2. Risks Prevented Through Good Coordination
+
+**Risk 1: Two members editing the same file**
+
+The Redis and Kafka implementations both required changes to `api/routes/session_routes.py`. If team members edited this file without coordination, one member could overwrite another member's work or introduce conflicting code.
+
+**How it was prevented:** We used separate feature branches, communicated about changes, and reviewed the code before integration.
+
+**Risk 2: Missing dependency between Redis and Kafka**
+
+The Redis and Kafka features both depended on successful session creation. If the Kafka event was published before the database transaction succeeded, the system could announce a session that was never successfully created. Similarly, the Redis counter could become incorrect if it was incremented for a failed request.
+
+**How it was prevented:** We coordinated the implementation order and ensured that the Redis counter was incremented and the Kafka event published only after successful database session creation.
+
+## 3. Collaboration Method Used
+
+The collaboration method used was **Collaborative Teamwork through Task Allocation and Peer Code Review**.
+
+Each member was assigned responsibilities, worked on a separate Git branch, communicated with other members, and used Pull Requests for reviewing and integrating changes.
+
+## 4. Conclusion
+
+Good coordination helped our team avoid code conflicts, integration problems, and inconsistencies between the database, Redis cache, and Kafka event system. It also improved code quality and teamwork throughout the project.

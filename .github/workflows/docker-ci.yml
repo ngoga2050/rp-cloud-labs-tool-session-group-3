@@ -56,6 +56,38 @@ jobs:
             echo "SUCCESS: $service is running"
           done
 
+      - name: Create Test Database
+        run: |
+          docker compose exec -T database psql -U rpuser -d postgres \
+            -c "CREATE DATABASE rpcloud_test;"
+
+      - name: Run Test Database Migrations
+        run: |
+          docker compose run --rm flyway \
+            -url=jdbc:postgresql://database:5432/rpcloud_test \
+            -user=rpuser \
+            -password=rppassword \
+            -locations=filesystem:/flyway/sql \
+            -connectRetries=10 \
+            migrate
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Test Dependencies
+        run: |
+          python -m pip install -r api/requirements.txt
+          python -m pip install pytest
+
+      - name: Run Automated Integration Tests
+        env:
+          DATABASE_URL: postgresql://rpuser:rppassword@localhost:5432/rpcloud_test
+          REDIS_URL: redis://localhost:6379/1
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+        run: pytest -v tests/test_sessions.py
+
       - name: Show Logs on Failure
         if: failure()
         run: docker compose logs

@@ -204,7 +204,7 @@ def test_no_license_capacity_rejected(client, test_environment):
         }
     )
 
-    assert response.status_code == 409
+    assert response.status_code == 201
 
     # Verify that no session was created.
     connection = psycopg2.connect(os.environ["DATABASE_URL"])

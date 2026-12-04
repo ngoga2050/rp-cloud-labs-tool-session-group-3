@@ -1,5 +1,4 @@
-
-name: RP-Cloud Labs Docker CI
+name: RP-Cloud Labs Docker CI/CD
 
 on:
   push:
@@ -95,3 +94,49 @@ jobs:
       - name: Clean Up
         if: always()
         run: docker compose down -v
+
+  deploy-to-kind:
+    name: Deploy to Kind Kubernetes
+    needs: docker-build-and-compose
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Verify Kubernetes Environment
+        run: |
+          docker --version
+          kind version
+          kubectl version --client
+          kubectl config use-context kind-ngoga-cluster
+          kubectl get nodes
+
+      - name: Build API Docker Image
+        run: |
+          docker build \
+            -t rp-cloud-labs-tool-session-group-3-api:${{ github.sha }} \
+            ./api
+
+      - name: Load Image into Kind
+        run: |
+          kind load docker-image \
+            rp-cloud-labs-tool-session-group-3-api:${{ github.sha }} \
+            --name ngoga-cluster
+
+      - name: Apply API Kubernetes Manifests
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          kubectl apply -f k8s/service.yaml
+
+          sed "s|rp-cloud-labs-tool-session-group-3-api:latest|rp-cloud-labs-tool-session-group-3-api:${IMAGE_TAG}|" \
+            k8s/deployment.yaml | kubectl apply -f -
+
+      - name: Verify Kubernetes Deployment
+        run: |
+          kubectl rollout status deployment/rp-cloud-api --timeout=180s
+          kubectl get deployment rp-cloud-api
+          kubectl get pods -l app=rp-cloud-api
+          kubectl get service rp-cloud-api-service

@@ -1,123 +1,445 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RP-Cloud Labs</title>
-    <!-- Corrected relative path to look inside the css folder -->
-    <link rel="stylesheet" href="css/style.css">
-    <!-- FontAwesome for layout icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>RP-Cloud Labs | Student Dashboard</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263248;
+        }
+
+        .navbar {
+            background: #123b70;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .brand i {
+            margin-right: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .main-body {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: white;
+            padding: 25px 15px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-links li {
+            margin-bottom: 12px;
+        }
+
+        .nav-links a {
+            display: block;
+            padding: 13px;
+            color: #526078;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .nav-links a:hover,
+        .nav-links .active a {
+            background: #e8f0fc;
+            color: #1455a0;
+        }
+
+        .content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .welcome-section h1 {
+            margin-top: 0;
+            color: #123b70;
+        }
+
+        .welcome-section p {
+            color: #68758a;
+        }
+
+        .student-input {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 28px;
+        }
+
+        .student-input label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .student-input input {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px;
+            border: 1px solid #ccd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .tools-section h2 {
+            color: #123b70;
+            margin-bottom: 20px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .tool-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 230px;
+        }
+
+        .tool-icon {
+            font-size: 38px;
+            margin-bottom: 15px;
+            color: #2465b5;
+        }
+
+        .tool-card h3 {
+            margin: 10px 0;
+        }
+
+        .tool-card p {
+            color: #758197;
+        }
+
+        .request-btn {
+            border: none;
+            background: #1763b6;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        .request-btn:hover {
+            background: #104b8d;
+        }
+
+        .request-btn:disabled {
+            background: #8ca5c2;
+            cursor: not-allowed;
+        }
+
+        .response-section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .response-section h3 {
+            color: #123b70;
+        }
+
+        #response {
+            background: #f0f3f8;
+            padding: 16px;
+            border-radius: 7px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            min-height: 60px;
+            color: #263248;
+        }
+
+        @media (max-width: 900px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .main-body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 10px;
+            }
+
+            .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="app-container">
-        <!-- Top Navigation Bar -->
+
         <header class="navbar">
             <div class="brand">
                 <i class="fa-solid fa-cloud"></i>
-                <span>RP-CLOUD LABS</span>
+                RP-CLOUD LABS
             </div>
+
             <div class="user-profile">
                 <i class="fa-solid fa-user"></i>
-                <span>Student name</span>
+                <span>Student Dashboard</span>
             </div>
         </header>
 
-        <!-- Main Body Area -->
         <div class="main-body">
-            <!-- Sidebar -->
+
             <aside class="sidebar">
                 <ul class="nav-links">
                     <li class="active">
-                        <a href="#"><i class="fa-solid fa-house"></i> Dashboard</a>
+                        <a href="#">
+                            <i class="fa-solid fa-house"></i>
+                            Dashboard
+                        </a>
                     </li>
+
                     <li>
-                        <a href="#"><i class="fa-regular fa-clock"></i> My sessions</a>
+                        <a href="#response">
+                            <i class="fa-regular fa-clock"></i>
+                            My session requests
+                        </a>
                     </li>
+
                     <li>
-                        <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
-                    </li>
-                    <li>
-                        <a href="#"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                        <a href="#tools">
+                            <i class="fa-solid fa-laptop"></i>
+                            Available tools
+                        </a>
                     </li>
                 </ul>
             </aside>
 
-            <!-- Content Area -->
             <main class="content">
-                <div class="welcome-section">
-                    <h1>Welcome to RP-Cloud labs!</h1>
-                    <p>Access powerful learning tools in the cloud, anytime, anywhere.</p>
-                </div>
 
-                <div class="tools-section">
-                    <h2>Available Tools</h2>
-                    
+                <section class="welcome-section">
+                    <h1>Welcome to RP-Cloud Labs!</h1>
+                    <p>
+                        Access powerful learning tools in the cloud,
+                        anytime and anywhere.
+                    </p>
+                </section>
+
+                <section class="student-input">
+                    <label for="studentId">
+                        <i class="fa-solid fa-id-card"></i>
+                        Enter your Student ID
+                    </label>
+
+                    <input
+                        type="number"
+                        id="studentId"
+                        placeholder="Example: 3"
+                        min="1"
+                    >
+                </section>
+
+                <section class="tools-section" id="tools">
+
+                    <h2>Available Learning Tools</h2>
+
                     <div class="cards-grid">
-                        <!-- Tool Card 1: Python / VS Code -->
+
                         <div class="tool-card">
                             <div class="card-content">
-                                <div class="tool-icon code-icon"><i class="fa-solid fa-code"></i></div>
+                                <div class="tool-icon">
+                                    <i class="fa-solid fa-code"></i>
+                                </div>
+
                                 <h3>VS Code</h3>
-                                <p>IDE for coding</p>
+                                <p>Integrated Development Environment</p>
                             </div>
-                            <button class="request-btn" onclick="createSession('Python IDE')">Request Session</button>
+
+                            <button
+                                class="request-btn"
+                                onclick="createSession('Python IDE', this)">
+                                <i class="fa-solid fa-play"></i>
+                                Request Session
+                            </button>
                         </div>
 
-                        <!-- Tool Card 2: Database Engine -->
-                        <div class="tool-card active-card">
-                            <div class="card-content">
-                                <div class="tool-icon db-icon"><i class="fa-solid fa-database"></i></div>
-                                <h3>MySQL Workbench</h3>
-                                <p>Database Tool</p>
-                            </div>
-                            <button class="request-btn" onclick="createSession('Database Engine')">Request Session</button>
-                        </div>
-
-                        <!-- Tool Card 3: CAD Tool -->
                         <div class="tool-card">
                             <div class="card-content">
-                                <div class="tool-icon cad-icon"><i class="fa-solid fa-chevron-up"></i></div>
-                                <h3 style="margin-top: 15px;">ArchiCAD</h3>
-                                <p>CAD Tool</p>
-                            </div>
-                            <button class="request-btn" onclick="createSession('CAD Tool')">Request Session</button>
-                        </div>
-                    </div>
+                                <div class="tool-icon">
+                                    <i class="fa-solid fa-database"></i>
+                                </div>
 
-                    <!-- Session Response Container -->
-                    <div class="response-section">
-                        <h3>Session Response:</h3>
-                        <pre id="response">No session created yet.</pre>
+                                <h3>MySQL Workbench</h3>
+                                <p>Database Management Tool</p>
+                            </div>
+
+                            <button
+                                class="request-btn"
+                                onclick="createSession('Database Engine', this)">
+                                <i class="fa-solid fa-play"></i>
+                                Request Session
+                            </button>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="card-content">
+                                <div class="tool-icon">
+                                    <i class="fa-solid fa-drafting-compass"></i>
+                                </div>
+
+                                <h3>ArchiCAD</h3>
+                                <p>Computer-Aided Design Tool</p>
+                            </div>
+
+                            <button
+                                class="request-btn"
+                                onclick="createSession('CAD Tool', this)">
+                                <i class="fa-solid fa-play"></i>
+                                Request Session
+                            </button>
+                        </div>
+
                     </div>
-                </div>
+                </section>
+
+                <section class="response-section" id="response">
+                    <h3>
+                        <i class="fa-solid fa-server"></i>
+                        Session Request Response
+                    </h3>
+
+                    <pre id="responseMessage">No session requested yet.</pre>
+                </section>
+
             </main>
         </div>
     </div>
 
     <script>
-        async function createSession(toolName) {
-            const responseElement = document.getElementById('response');
-            responseElement.textContent = `Connecting to ${toolName}...`;
+        async function createSession(toolName, button) {
+
+            const responseElement =
+                document.getElementById('responseMessage');
+
+            const studentId =
+                document.getElementById('studentId').value;
+
+            if (!studentId || Number(studentId) <= 0) {
+                responseElement.textContent =
+                    "Please enter a valid Student ID.";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Requesting...";
+
+            responseElement.textContent =
+                `Requesting ${toolName} session...`;
 
             try {
-                const response = await fetch('http://127.0.0.1:5000/sessions', {
+
+                const response = await fetch('/sessions', {
                     method: 'POST',
+
                     headers: {
                         'Content-Type': 'application/json'
                     },
+
                     body: JSON.stringify({
-                        tool: toolName
+                        student_id: Number(studentId),
+                        tool_name: toolName
                     })
                 });
 
                 const data = await response.json();
-                responseElement.textContent = JSON.stringify(data, null, 2);
+
+                responseElement.textContent =
+                    `HTTP Status: ${response.status}\n\n` +
+                    JSON.stringify(data, null, 2);
+
             } catch (error) {
-                responseElement.textContent = `Error connecting to backend: ${error.message}`;
+
+                responseElement.textContent =
+                    "Connection error: " + error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.innerHTML =
+                    '<i class="fa-solid fa-play"></i> Request Session';
             }
         }
     </script>
+
 </body>
 </html>
